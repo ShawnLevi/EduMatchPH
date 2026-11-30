@@ -92,6 +92,8 @@ const ICON = {
   history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>',
   key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3"/></svg>',
   archive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9M10 13h4"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
 };
 
 // ---------- toasts ----------
@@ -328,6 +330,17 @@ function compressImageFile(file, { maxDim = 256, mimeType = "image/png", quality
 }
 
 const THEME_CACHE_KEY = "edumatch_theme_v2";
+const COLOR_MODE_KEY = "edumatch_color_mode";
+function getColorMode() {
+  try { return localStorage.getItem(COLOR_MODE_KEY) === "dark" ? "dark" : "light"; } catch (e) { return "light"; }
+}
+function applyColorMode(mode) {
+  const m = mode === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = m;
+  try { localStorage.setItem(COLOR_MODE_KEY, m); } catch (e) {}
+  return m;
+}
+applyColorMode(getColorMode());
 function saveThemeCache(me) {
   if (!me) return;
   try {
@@ -394,9 +407,14 @@ function applyOrgTheme(me) {
     root.setProperty("--btn-primary-border", aLum > 0.82 ? "rgba(15,23,42,.2)" : "transparent");
     const pRgb = org.theme_primary_color ? hexToRgb(org.theme_primary_color) : null;
     const darkPrimary = pRgb && relLuminance(pRgb) < 0.40 ? org.theme_primary_color : "#1E293B";
-    root.setProperty("--accent-ink", aLum > 0.50 ? darkPrimary : (aRgb ? shadeHex(aRgb, 0.85) : org.theme_accent_color));
+    if (getColorMode() === "dark") {
+      root.setProperty("--accent-ink", aLum >= 0.30 ? org.theme_accent_color : "#F5B94E");
+    } else {
+      root.setProperty("--accent-ink", aLum > 0.50 ? darkPrimary : (aRgb ? shadeHex(aRgb, 0.85) : org.theme_accent_color));
+    }
   }
 
+  const isDarkMode = getColorMode() === "dark";
   const surfOp = org.theme_surface_opacity != null ? Number(org.theme_surface_opacity) : 0.94;
   const blockHex = org.theme_bg_color || "#FBF8F2";
   const bRgb = hexToRgb(blockHex) || [251, 248, 242];
@@ -405,18 +423,19 @@ function applyOrgTheme(me) {
     bRgb[1] * surfOp + 248 * (1 - surfOp),
     bRgb[2] * surfOp + 242 * (1 - surfOp),
   ];
-  const darkBlock = relLuminance(effRgb) < 0.24;
-  root.setProperty("--wrap-ink", darkBlock ? "#FFFFFF" : "#0F172A");
-  root.setProperty("--wrap-muted", darkBlock ? "rgba(255,255,255,.84)" : "#334155");
+  const darkBlock = isDarkMode || relLuminance(effRgb) < 0.24;
+  root.setProperty("--wrap-ink", darkBlock ? "#F1F5F9" : "#0F172A");
+  root.setProperty("--wrap-muted", darkBlock ? "rgba(241,245,249,.8)" : "#334155");
 
   const applyBodyClasses = () => {
     if (!document.body) return;
+    const surfaceRgb = isDarkMode ? [17, 27, 46] : bRgb;
     if (org.theme_bg_image) {
       document.body.classList.add("has-bg-image", "has-surface");
       root.setProperty("--org-bg-image", `url("${String(org.theme_bg_image).replace(/"/g, '\\"')}")`);
       root.setProperty("--org-bg-opacity", String(org.theme_bg_opacity != null ? org.theme_bg_opacity : 1));
-      root.setProperty("--org-surface-bg", `rgba(${bRgb[0]},${bRgb[1]},${bRgb[2]},${surfOp})`);
-    } else if (org.theme_bg_color && String(org.theme_bg_color).toUpperCase() !== "#FBF8F2") {
+      root.setProperty("--org-surface-bg", `rgba(${surfaceRgb[0]},${surfaceRgb[1]},${surfaceRgb[2]},${surfOp})`);
+    } else if (!isDarkMode && org.theme_bg_color && String(org.theme_bg_color).toUpperCase() !== "#FBF8F2") {
       document.body.classList.add("has-surface");
       root.setProperty("--org-surface-bg", `rgba(${bRgb[0]},${bRgb[1]},${bRgb[2]},${surfOp})`);
     }
@@ -585,6 +604,7 @@ async function renderShell(active) {
     '<div class="acct-meta"><strong id="acct-meta-name"></strong><span id="acct-meta-role"></span></div>' +
     '<button type="button" id="menu-profile" role="menuitem">' + ICON.users + 'Profile management</button>' +
     '<button type="button" id="menu-chpwd" role="menuitem">' + ICON.key + 'Change password</button>' +
+    '<button type="button" id="menu-theme" role="menuitem"></button>' +
     '<button type="button" id="menu-logout" class="danger" role="menuitem">' + ICON.logout + 'Log out</button>' +
     '</div></div></div></header>' +
     '<div class="crumbs" id="crumbs"></div><nav class="subnav" aria-label="Sections">' + nav + "</nav>";
@@ -632,6 +652,18 @@ async function renderShell(active) {
   document.getElementById("menu-chpwd").addEventListener("click", () => {
     closeMenu();
     openChangePasswordModal();
+  });
+  const themeBtn = document.getElementById("menu-theme");
+  const syncThemeBtn = () => {
+    const dark = getColorMode() === "dark";
+    themeBtn.innerHTML = (dark ? ICON.sun : ICON.moon) + (dark ? "Light theme (Default)" : "Dark theme");
+  };
+  syncThemeBtn();
+  themeBtn.addEventListener("click", () => {
+    applyColorMode(getColorMode() === "dark" ? "light" : "dark");
+    syncThemeBtn();
+    applyOrgTheme(CURRENT_ME || loadThemeCache());
+    closeMenu();
   });
   document.getElementById("menu-logout").addEventListener("click", async () => {
     closeMenu();
