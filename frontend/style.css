@@ -116,7 +116,8 @@ button:disabled,.btn-primary[aria-disabled=true]{opacity:.5;cursor:not-allowed;t
 @keyframes spin{to{transform:rotate(360deg)}}
 .field{display:flex;flex-direction:column;gap:.35rem}
 .field>label,.label{font-size:.84rem;font-weight:600;color:var(--navy-800)}
-input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=search],select{width:100%;font:inherit;font-size:.95rem;padding:.6rem .75rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=search],select{width:100%;max-width:100%;font:inherit;font-size:.95rem;padding:.6rem .75rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+select{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 input:focus,select:focus{outline:none;border-color:var(--amber-500);box-shadow:var(--focus)}
 input.invalid,select.invalid{border-color:var(--no);background:#fffafa}
 .field-error{color:var(--no);font-size:.8rem;min-height:1em}
@@ -267,7 +268,7 @@ tr.open .caret{transform:rotate(90deg)}
 .brand-points li{position:relative;padding-left:1.7rem;opacity:.92}
 .brand-points li::before{content:"✓";position:absolute;left:0;color:var(--amber-500);font-weight:700}
 .auth-panel{display:grid;place-items:center;padding:2rem}
-.auth-card{width:min(420px,100%)}
+.auth-card{width:min(480px,100%)}
 .login-logo{display:block;width:84px;margin:0 auto 1rem;border-radius:16px}
 .panel{display:flex;flex-direction:column;gap:1.05rem;background:var(--card);padding:1.8rem;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line)}
 .card-title{font-size:1.4rem;text-align:center}
@@ -388,6 +389,42 @@ td.chk input,th.chk input{width:16px;height:16px;cursor:pointer;accent-color:var
 .why-card .track{height:10px;border-radius:99px;background:var(--line-soft);overflow:hidden}
 .why-card .fill{height:100%;background:var(--no);border-radius:99px}
 .why-card .num{text-align:right;color:var(--ink-muted)}
+/* dark theme (user preference; light remains each organization's designated scheme) */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --navy-900:#F1F5F9; --navy-800:#E2E8F0; --navy-700:#CBD5E1; --navy-600:#93C5FD; --navy-100:#1E293B;
+  --cream:#0B1220; --card:#111B2E;
+  --ink:#E2E8F0; --ink-muted:#94A3B8; --line:#24324A; --line-soft:#1B273D;
+  --ok:#4ADE80; --ok-bg:rgba(34,197,94,.16); --no:#F87171; --no-bg:rgba(239,68,68,.16);
+  --wait:#FBBF24; --wait-bg:rgba(245,158,11,.16); --info:#93C5FD; --info-bg:rgba(59,130,246,.16);
+  --amber-100:rgba(232,166,60,.16);
+  --wrap-ink:#F1F5F9; --wrap-muted:#94A3B8;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.35);
+  --shadow-lg:0 20px 50px rgba(0,0,0,.55);
+}
+html[data-theme="dark"] body{background:radial-gradient(ellipse 68% 58% at 50% 42%,rgba(30,58,138,.22) 0%,rgba(15,23,42,0) 75%),linear-gradient(160deg,#090F1C 0%,#0F172A 100%) fixed}
+html[data-theme="dark"] input[type=text],html[data-theme="dark"] input[type=email],html[data-theme="dark"] input[type=password],html[data-theme="dark"] input[type=number],html[data-theme="dark"] input[type=date],html[data-theme="dark"] input[type=search],html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0F172A;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] input.invalid,html[data-theme="dark"] select.invalid{background:rgba(239,68,68,.1)}
+html[data-theme="dark"] .btn-secondary,html[data-theme="dark"] .chip,html[data-theme="dark"] .modal,html[data-theme="dark"] .drawer,html[data-theme="dark"] .gauge>div,html[data-theme="dark"] .detail-row table,html[data-theme="dark"] .cmp-card,html[data-theme="dark"] .req-check,html[data-theme="dark"] .year-chips label,html[data-theme="dark"] .org-pick label,html[data-theme="dark"] .btn-danger-outline,html[data-theme="dark"] .color-pick-row input[type=color],html[data-theme="dark"] kbd{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .btn-secondary:hover:not(:disabled){background:#1A2742;border-color:var(--navy-600)}
+html[data-theme="dark"] .btn-danger-outline{color:var(--no);border-color:rgba(248,113,113,.35)}
+html[data-theme="dark"] .chip.active{background:var(--amber-500);color:var(--btn-primary-ink);border-color:var(--amber-500)}
+html[data-theme="dark"] .subnav a:hover{background:rgba(255,255,255,.06)}
+html[data-theme="dark"] .subnav a.active{background:rgba(17,27,46,.9);color:var(--navy-900)}
+html[data-theme="dark"] body.has-bg-image .crumbs,html[data-theme="dark"] body.has-bg-image .subnav{background:rgba(17,27,46,.88);border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] body.has-surface .wrap{border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] .account-dropdown button:hover{background:#1A2742;color:var(--navy-900)}
+html[data-theme="dark"] .account-dropdown button.danger:hover{background:var(--no-bg)}
+html[data-theme="dark"] thead th{background:#162238;color:var(--ink-muted);border-bottom-color:var(--line)}
+html[data-theme="dark"] tbody tr:hover{background:rgba(148,163,184,.08)}
+html[data-theme="dark"] .detail-row td{background:#0E1729}
+html[data-theme="dark"] .skeleton{background:linear-gradient(90deg,#18243B 25%,#223250 37%,#18243B 63%);background-size:400% 100%}
+html[data-theme="dark"] .toast{background:#162238;color:var(--ink);border:1px solid var(--line)}
+html[data-theme="dark"] .landing-foot{background:rgba(17,27,46,.75)}
+html[data-theme="dark"] .brand-panel{background:#0B1E3D;background-image:radial-gradient(circle at 20% 20%,#162E59,#0B1E3D 60%);color:#F3F1EA}
+html[data-theme="dark"] .brand-panel h1{color:#fff}
+html[data-theme="dark"] .guide-banner .guide-num{background:var(--amber-500);color:#0F172A}
+html[data-theme="dark"] input:-webkit-autofill,html[data-theme="dark"] input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #0F172A inset;-webkit-text-fill-color:var(--ink)}
 /* print */
 .print-only{display:none}
 @media print{

@@ -16,6 +16,9 @@
     <p style="margin-top:2rem"><a href="index.html" style="color:var(--amber-500);text-decoration:none;font-weight:600">← Back to EduMatch PH overview</a></p>
   </div>
   <div class="auth-panel"><div class="auth-card">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:.6rem">
+      <button type="button" id="login-theme-btn" class="btn-secondary small" style="border-radius:999px;padding:.35rem .8rem;min-height:32px;font-size:.8rem" aria-label="Toggle color theme"></button>
+    </div>
     <div style="display:flex;align-items:center;justify-content:center;gap:.65rem;margin-bottom:.75rem">
       <img src="EduMatchPH_icon.svg" alt="EduMatch PH" style="width:42px;height:42px;border-radius:10px;border:1px solid var(--line);padding:3px;background:#fff;object-fit:contain">
       <span style="font-family:'Fraunces',serif;font-weight:600;font-size:1.35rem;color:var(--navy-900)">EduMatch PH</span>
@@ -57,9 +60,25 @@ function renderOrgs(orgs) {
   if (last && [...orgSelect.options].some((opt) => opt.value === last)) {
     orgSelect.value = last;
   }
+  const syncOrgTitle = () => {
+    const opt = orgSelect.options[orgSelect.selectedIndex];
+    orgSelect.title = opt ? opt.textContent : "";
+  };
+  syncOrgTitle();
+  orgSelect.addEventListener("change", syncOrgTitle);
 }
 apiFetch("/api/organizations").then(renderOrgs).catch(() => renderOrgs(FALLBACK_ORGS));
 
+const loginThemeBtn = document.getElementById("login-theme-btn");
+function syncLoginThemeBtn() {
+  const dark = getColorMode() === "dark";
+  loginThemeBtn.innerHTML = `<span style="width:14px;height:14px;display:inline-flex">${dark ? ICON.sun : ICON.moon}</span> ${dark ? "Light theme (Default)" : "Dark theme"}`;
+}
+syncLoginThemeBtn();
+loginThemeBtn.addEventListener("click", () => {
+  applyColorMode(getColorMode() === "dark" ? "light" : "dark");
+  syncLoginThemeBtn();
+});
 const pw = document.getElementById("login-password"), form = document.getElementById("login-form"), msgEl = document.getElementById("login-message");
 const params = new URLSearchParams(window.location.search);
 let loggedOut = params.get("logged_out") === "1";
